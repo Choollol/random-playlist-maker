@@ -3,8 +3,8 @@
 import { UserId } from "@/common/lib/auth/authTypes";
 import { CollectionKey, loadFromDatabase, saveToDatabase } from "@/common/lib/db/dbClient";
 import { PickNonFunctions } from "@/common/lib/types/utilTypes";
-import { SearchFilters } from "@/features/search-playlists/searchTypes";
-import { SortOptionId } from "@/features/search-playlists/searchUtils";
+import { SearchFilters } from "@/features/search/searchTypes";
+import { SortOptionId } from "@/features/search/searchUtils";
 import { FormData } from "@/features/user-preferences/useUserPreferencesStore";
 
 export interface UserPreferences {

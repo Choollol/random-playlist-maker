@@ -1,8 +1,4 @@
-import {
-  FlattenedPlaylistItem,
-  SearchFilters,
-  SortOption,
-} from "@/features/search-playlists/searchTypes";
+import { FlattenedPlaylistItem, SearchFilters, SortOption } from "@/features/search/searchTypes";
 
 export const searchKeys = [
   "playlistTitles",

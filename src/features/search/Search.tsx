@@ -8,21 +8,21 @@ import { ScrollToTopButton } from "@/common/components/ScrollToTopButton";
 import { PlaylistData } from "@/common/lib/playlist-management/playlistTypes";
 import { createStyleGroup } from "@/common/lib/styling/styling";
 import { usePlaylistDataStore } from "@/common/store/usePlaylistDataStore";
-import { PlaylistSearchResultItem } from "@/features/search-playlists/PlaylistSearchResultItem";
-import { SearchFiltersDropdown } from "@/features/search-playlists/SearchFiltersDropdown";
-import { SearchInput } from "@/features/search-playlists/SearchInput";
+import { PlaylistItemSearchResultItem } from "@/features/search/PlaylistItemSearchResultItem";
+import { SearchFiltersDropdown } from "@/features/search/SearchFiltersDropdown";
+import { SearchInput } from "@/features/search/SearchInput";
 import {
   FlattenedPlaylistItem,
   UpdateSearchFilter,
   UpdateSearchFilterParams,
-} from "@/features/search-playlists/searchTypes";
+} from "@/features/search/searchTypes";
 import {
   filterOutExcludedPlaylists,
   getSortCallback,
   searchKeys,
   SortOptionId,
-} from "@/features/search-playlists/searchUtils";
-import { SortSelect } from "@/features/search-playlists/SortSelect";
+} from "@/features/search/searchUtils";
+import { SortSelect } from "@/features/search/SortSelect";
 import { useUserPreferencesStore } from "@/features/user-preferences/useUserPreferencesStore";
 
 const styles = createStyleGroup({
@@ -70,7 +70,7 @@ function flattenPlaylistData(playlistData: PlaylistData): FlattenedPlaylistItem[
   return Array.from(videoIdToItem.values());
 }
 
-export const PlaylistSearch = () => {
+export const Search = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<FlattenedPlaylistItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -165,7 +165,7 @@ export const PlaylistSearch = () => {
           <InfiniteScrollList
             items={searchResultsProcessed}
             showMoreCount={50}
-            renderItem={(item) => <PlaylistSearchResultItem key={item.videoId} item={item} />}
+            renderItem={(item) => <PlaylistItemSearchResultItem key={item.videoId} item={item} />}
           />
         </div>
       )}

@@ -11,7 +11,7 @@ import { useSessionStore } from "@/common/store/useSessionStore";
 import Initializer from "@/features/application/Initializer";
 import RetrievePlaylists from "@/features/application/RetrievePlaylists";
 import CreatePlaylistForm from "@/features/create-playlist-form/CreatePlaylistForm";
-import { PlaylistSearch } from "@/features/search-playlists/PlaylistSearch";
+import { Search } from "@/features/search/Search";
 
 const styles = createStyleGroup({
   container: (theme) => ({
@@ -58,7 +58,7 @@ const SignedInDisplay = ({ sessionData }: Props) => {
 
       <Stack sx={styles.container} spacing={10}>
         <CreatePlaylistForm />
-        <PlaylistSearch />
+        <Search />
       </Stack>
     </>
   );

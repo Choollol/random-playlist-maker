@@ -3,7 +3,7 @@ import { Select, MenuItem } from "@mui/material";
 import { ComponentProps } from "react";
 
 import { createStyleGroup } from "@/common/lib/styling/styling";
-import { sortOptions } from "@/features/search-playlists/searchUtils";
+import { sortOptions } from "@/features/search/searchUtils";
 
 const styles = createStyleGroup({
   icon: {

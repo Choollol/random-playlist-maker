@@ -1,4 +1,4 @@
-import { searchKeys } from "@/features/search-playlists/searchUtils";
+import { searchKeys } from "@/features/search/searchUtils";
 
 export type FlattenedPlaylistItem = Record<
   Exclude<(typeof searchKeys)[number], "playlistTitles">,

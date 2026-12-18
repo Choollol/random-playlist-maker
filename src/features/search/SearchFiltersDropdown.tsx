@@ -3,8 +3,8 @@ import { Box, Checkbox, Select } from "@mui/material";
 import { ComponentProps } from "react";
 
 import { createStyleGroup } from "@/common/lib/styling/styling";
-import { SearchFilters, UpdateSearchFilter } from "@/features/search-playlists/searchTypes";
-import { getActiveSearchFilterCount } from "@/features/search-playlists/searchUtils";
+import { SearchFilters, UpdateSearchFilter } from "@/features/search/searchTypes";
+import { getActiveSearchFilterCount } from "@/features/search/searchUtils";
 
 const styles = createStyleGroup({
   icon: {

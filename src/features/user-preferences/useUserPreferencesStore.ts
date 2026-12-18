@@ -6,7 +6,7 @@ import { showError } from "@/common/lib/error";
 import { CreateRandomizedPlaylistOptions } from "@/common/lib/playlist-management/playlistManagement";
 import { useInitializationStateStore } from "@/common/store/useInitializationStateStore";
 import { useSessionStore } from "@/common/store/useSessionStore";
-import { DEFAULT_SORT_OPTION_ID } from "@/features/search-playlists/searchUtils";
+import { DEFAULT_SORT_OPTION_ID } from "@/features/search/searchUtils";
 import {
   getUserPreferencesFromDb,
   saveUserPreferencesToDb,

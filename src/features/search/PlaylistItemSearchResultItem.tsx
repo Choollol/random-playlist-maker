@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { YoutubeVideoLink } from "@/common/components/YoutubeVideoLink";
 import { createStyleGroup } from "@/common/lib/styling/styling";
-import { FlattenedPlaylistItem } from "@/features/search-playlists/searchTypes";
+import { FlattenedPlaylistItem } from "@/features/search/searchTypes";
 
 const styles = createStyleGroup({
   rowButtonText: {
@@ -19,7 +19,7 @@ interface Props {
   item: FlattenedPlaylistItem;
 }
 
-export const PlaylistSearchResultItem = ({ item }: Props) => {
+export const PlaylistItemSearchResultItem = ({ item }: Props) => {
   const [open, setOpen] = useState(false);
 
   const handleClick = () => {
