@@ -13,7 +13,9 @@ export const PlaylistSearchResultItem = ({ item }: Props) => {
     <SearchResultItem title={item.playlistTitle}>
       <ListItem>Playlist title: {item.playlistTitle}</ListItem>
       <ListItem>Created on: {item.creationDate.toLocaleDateString()}</ListItem>
-      <ListItem>Description: {item.playlistDescription}</ListItem>
+      {item.playlistDescription.length > 0 ? (
+        <ListItem>Description: {item.playlistDescription}</ListItem>
+      ) : null}
       <ListItem>Videos: {item.videoTitles.join(", ")}</ListItem>
       <ListItem>
         <PlaylistLink playlistId={item.playlistId} />
