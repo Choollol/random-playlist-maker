@@ -5,9 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import { InfiniteScrollList } from "@/common/components/InfiniteScrollList";
 import { ScrollToTopButton } from "@/common/components/ScrollToTopButton";
-import { PlaylistData } from "@/common/lib/playlist-management/playlistTypes";
 import { createStyleGroup } from "@/common/lib/styling/styling";
-import { PlaylistItem } from "@/common/lib/types/gapiTypes";
 import { usePlaylistDataStore } from "@/common/store/usePlaylistDataStore";
 import { PlaylistItemSearchResultItem } from "@/features/search/PlaylistItemSearchResultItem";
 import { PlaylistSearchResultItem } from "@/features/search/PlaylistSearchResultItem";
@@ -26,6 +24,8 @@ import {
 import {
   filterExcludedPlaylistsFromItems,
   filterExcludedPlaylistsFromPlaylists,
+  flattenPlaylistItems,
+  flattenPlaylists,
   getPlaylistItemSortCallback,
   getPlaylistSortCallback,
   PlaylistItemSortOptionId,
@@ -52,55 +52,6 @@ const styles = createStyleGroup({
 
 const FUZZY_SEARCH_THRESHOLD = 0.3;
 const EXACT_SEARCH_THRESHOLD = 0.0;
-
-function isPlaylistItemPrivate(playlistItem: PlaylistItem) {
-  return playlistItem.snippet?.videoOwnerChannelTitle === undefined;
-}
-
-function flattenPlaylistItems(playlistData: PlaylistData): FlattenedPlaylistItem[] {
-  const videoIdToItem = new Map<string, FlattenedPlaylistItem>();
-  for (const playlist of Object.values(playlistData)) {
-    const playlistTitle = playlist.playlist.snippet!.title!;
-    for (const playlistItem of playlist.playlistItems) {
-      if (isPlaylistItemPrivate(playlistItem)) {
-        continue;
-      }
-
-      const videoId = playlistItem.contentDetails!.videoId!;
-      if (!videoIdToItem.has(videoId)) {
-        videoIdToItem.set(videoId, {
-          videoId,
-          playlistTitles: [],
-          videoTitle: playlistItem.snippet!.title!,
-          videoDescription: playlistItem.snippet!.description!,
-          channelTitle: playlistItem.snippet!.videoOwnerChannelTitle!,
-        } satisfies FlattenedPlaylistItem);
-      }
-      let item = videoIdToItem.get(videoId)!;
-      item.playlistTitles.push(playlistTitle);
-    }
-  }
-  return Array.from(videoIdToItem.values());
-}
-
-function flattenPlaylists(playlistData: PlaylistData): FlattenedPlaylist[] {
-  const flattened: FlattenedPlaylist[] = Object.values(playlistData).map((playlist) => {
-    const videoTitles = playlist.playlistItems.map((playlistItem) => {
-      if (isPlaylistItemPrivate(playlistItem)) {
-        return "Private video";
-      }
-      return playlistItem.snippet!.title!;
-    });
-    return {
-      playlistId: playlist.playlist.id!,
-      playlistTitle: playlist.playlist.snippet!.title!,
-      playlistDescription: playlist.playlist.snippet!.description!,
-      creationDate: new Date(playlist.playlist.snippet!.publishedAt!),
-      videoTitles,
-    };
-  });
-  return flattened;
-}
 
 interface SearchState {
   searchResults: SearchResults;

@@ -1,3 +1,5 @@
+import { PlaylistData } from "@/common/lib/playlist-management/playlistTypes";
+import { PlaylistItem } from "@/common/lib/types/gapiTypes";
 import {
   FlattenedPlaylistItem,
   SearchFilters,
@@ -73,6 +75,55 @@ export type PlaylistItemSortOptionId = keyof typeof playlistItemSortOptions;
 export type PlaylistSortOptionId = keyof typeof playlistSortOptions;
 
 export const DEFAULT_SORT_OPTION_ID = "default";
+
+function isPlaylistItemPrivate(playlistItem: PlaylistItem) {
+  return playlistItem.snippet?.videoOwnerChannelTitle === undefined;
+}
+
+export function flattenPlaylistItems(playlistData: PlaylistData): FlattenedPlaylistItem[] {
+  const videoIdToItem = new Map<string, FlattenedPlaylistItem>();
+  for (const playlist of Object.values(playlistData)) {
+    const playlistTitle = playlist.playlist.snippet!.title!;
+    for (const playlistItem of playlist.playlistItems) {
+      if (isPlaylistItemPrivate(playlistItem)) {
+        continue;
+      }
+
+      const videoId = playlistItem.contentDetails!.videoId!;
+      if (!videoIdToItem.has(videoId)) {
+        videoIdToItem.set(videoId, {
+          videoId,
+          playlistTitles: [],
+          videoTitle: playlistItem.snippet!.title!,
+          videoDescription: playlistItem.snippet!.description!,
+          channelTitle: playlistItem.snippet!.videoOwnerChannelTitle!,
+        } satisfies FlattenedPlaylistItem);
+      }
+      let item = videoIdToItem.get(videoId)!;
+      item.playlistTitles.push(playlistTitle);
+    }
+  }
+  return Array.from(videoIdToItem.values());
+}
+
+export function flattenPlaylists(playlistData: PlaylistData): FlattenedPlaylist[] {
+  const flattened: FlattenedPlaylist[] = Object.values(playlistData).map((playlist) => {
+    const videoTitles = playlist.playlistItems.map((playlistItem) => {
+      if (isPlaylistItemPrivate(playlistItem)) {
+        return "Private video";
+      }
+      return playlistItem.snippet!.title!;
+    });
+    return {
+      playlistId: playlist.playlist.id!,
+      playlistTitle: playlist.playlist.snippet!.title!,
+      playlistDescription: playlist.playlist.snippet!.description!,
+      creationDate: new Date(playlist.playlist.snippet!.publishedAt!),
+      videoTitles,
+    };
+  });
+  return flattened;
+}
 
 export function getPlaylistItemSortCallback(
   id: PlaylistItemSortOptionId,
