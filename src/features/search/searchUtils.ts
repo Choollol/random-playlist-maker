@@ -60,12 +60,12 @@ export const playlistSortOptions = {
     name: "# Videos Ascending",
     sort: (a, b) => a.videoTitles.length - b.videoTitles.length,
   },
-  "creation-date-descending": {
-    name: "Creation Date Ascending",
+  "creation-date-ascending": {
+    name: "Creation Date",
     sort: (a, b) => a.creationDate.getTime() - b.creationDate.getTime(),
   },
-  "creation-date-ascending": {
-    name: "# Videos Ascending",
+  "creation-date-descending": {
+    name: "Creation Date Reverse",
     sort: (a, b) => b.creationDate.getTime() - a.creationDate.getTime(),
   },
 } as const satisfies Record<string, PlaylistSortOption>;

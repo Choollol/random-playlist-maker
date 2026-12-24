@@ -23,10 +23,11 @@ type State = UserPreferences & {
 function pickPreferences({
   searchMode,
   formData,
-  searchSortId,
+  playlistItemSearchOptions,
+  playlistSearchOptions,
   searchFilters,
 }: State): UserPreferences {
-  return { searchMode, formData, searchSortId, searchFilters };
+  return { searchMode, formData, playlistItemSearchOptions, playlistSearchOptions, searchFilters };
 }
 
 const saveUserPreferences = async (userPreferences: UserPreferences, onSaved?: () => void) => {
@@ -49,7 +50,12 @@ const saveUserPreferencesDebounced = debounce(saveUserPreferences, 1000);
 const initialState: State = {
   searchMode: SearchMode.playlistItem,
   formData: {},
-  searchSortId: DEFAULT_SORT_OPTION_ID,
+  playlistItemSearchOptions: {
+    searchSortId: DEFAULT_SORT_OPTION_ID,
+  },
+  playlistSearchOptions: {
+    searchSortId: DEFAULT_SORT_OPTION_ID,
+  },
   searchFilters: {
     doUseExcludedPlaylists: false,
     matchExact: false,
@@ -76,11 +82,7 @@ export const useUserPreferencesStore = create(
         const userId = useSessionStore.getState().getUserId();
         try {
           const preferences = await getUserPreferencesFromDb(userId);
-          set({
-            formData: preferences.formData,
-            searchSortId: preferences.searchSortId,
-            searchFilters: preferences.searchFilters,
-          });
+          set(preferences);
           return true;
         } catch (error) {
           showError({
@@ -102,8 +104,16 @@ export const useUserPreferencesStore = create(
         set({ searchMode });
         saveDebounced();
       },
-      setSearchSort: (searchSortId: UserPreferences["searchSortId"]) => {
-        set({ searchSortId });
+      setPlaylistItemSearchOptions: (
+        playlistItemSearchOptions: UserPreferences["playlistItemSearchOptions"],
+      ) => {
+        set({ playlistItemSearchOptions });
+        saveDebounced();
+      },
+      setPlaylistSearchOptions: (
+        playlistSearchOptions: UserPreferences["playlistSearchOptions"],
+      ) => {
+        set({ playlistSearchOptions });
         saveDebounced();
       },
       setSearchFilters: (searchFilters: UserPreferences["searchFilters"]) => {

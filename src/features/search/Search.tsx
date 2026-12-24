@@ -29,10 +29,11 @@ import {
   getPlaylistItemSortCallback,
   getPlaylistSortCallback,
   PlaylistItemSortOptionId,
+  playlistItemSortOptions,
   PlaylistSortOptionId,
+  playlistSortOptions,
 } from "@/features/search/searchUtils";
 import { SortSelect } from "@/features/search/SortSelect";
-import { SearchSortId } from "@/features/user-preferences/userPreferences";
 import { useUserPreferencesStore } from "@/features/user-preferences/useUserPreferencesStore";
 
 const styles = createStyleGroup({
@@ -53,22 +54,14 @@ const styles = createStyleGroup({
 const FUZZY_SEARCH_THRESHOLD = 0.3;
 const EXACT_SEARCH_THRESHOLD = 0.0;
 
-interface SearchState {
-  searchResults: SearchResults;
-  searchSortId: SearchSortId;
-}
-
 function areResultsPlaylistItems(
   searchMode: SearchMode,
-  _: SearchState,
-): _ is { searchResults: FlattenedPlaylistItem[]; searchSortId: PlaylistItemSortOptionId } {
+  _: SearchResults,
+): _ is FlattenedPlaylistItem[] {
   return searchMode === SearchMode.playlistItem;
 }
 
-function areResultsPlaylists(
-  searchMode: SearchMode,
-  _: SearchState,
-): _ is { searchResults: FlattenedPlaylist[]; searchSortId: PlaylistSortOptionId } {
+function areResultsPlaylists(searchMode: SearchMode, _: SearchResults): _ is FlattenedPlaylist[] {
   return searchMode === SearchMode.playlist;
 }
 
@@ -83,26 +76,38 @@ export const Search = () => {
   const [searchResults, setSearchResults] = useState<SearchResults>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { searchMode, formData, searchSortId, setSearchSort, searchFilters, setSearchFilters } =
-    useUserPreferencesStore(
-      useShallow(
-        ({
-          searchMode,
-          formData,
-          searchSortId,
-          setSearchSort,
-          searchFilters,
-          setSearchFilters,
-        }) => ({
-          searchMode,
-          formData,
-          searchSortId,
-          setSearchSort,
-          searchFilters,
-          setSearchFilters,
-        }),
-      ),
-    );
+  const {
+    searchMode,
+    formData,
+    playlistItemSearchOptions,
+    setPlaylistItemSearchOptions,
+    playlistSearchOptions,
+    setPlaylistSearchOptions,
+    searchFilters,
+    setSearchFilters,
+  } = useUserPreferencesStore(
+    useShallow(
+      ({
+        searchMode,
+        formData,
+        playlistItemSearchOptions,
+        setPlaylistItemSearchOptions,
+        playlistSearchOptions,
+        setPlaylistSearchOptions,
+        searchFilters,
+        setSearchFilters,
+      }) => ({
+        searchMode,
+        formData,
+        playlistItemSearchOptions,
+        setPlaylistItemSearchOptions,
+        playlistSearchOptions,
+        setPlaylistSearchOptions,
+        searchFilters,
+        setSearchFilters,
+      }),
+    ),
+  );
 
   const updateSearchFilter: UpdateSearchFilter = (params: UpdateSearchFilterParams) => {
     if (params.type === "doUseExcludedPlaylists") {
@@ -151,15 +156,23 @@ export const Search = () => {
   };
 
   const handleSortChange: ComponentProps<typeof SortSelect>["onChange"] = (event) => {
-    const optionId = event.target.value as PlaylistItemSortOptionId;
-    setSearchSort(optionId);
+    if (searchMode === SearchMode.playlistItem) {
+      setPlaylistItemSearchOptions({
+        ...playlistItemSearchOptions,
+        searchSortId: event.target.value as PlaylistItemSortOptionId,
+      });
+    } else {
+      setPlaylistSearchOptions({
+        ...playlistSearchOptions,
+        searchSortId: event.target.value as PlaylistSortOptionId,
+      });
+    }
   };
 
   const searchResultsProcessed = useMemo(() => {
-    const state = { searchResults, searchSortId };
-    if (areResultsPlaylistItems(searchMode, state)) {
-      let result = state.searchResults;
-      const sortCallback = getPlaylistItemSortCallback(state.searchSortId);
+    if (areResultsPlaylistItems(searchMode, searchResults)) {
+      let result = searchResults;
+      const sortCallback = getPlaylistItemSortCallback(playlistItemSearchOptions.searchSortId);
       if (sortCallback !== null) {
         result = result.toSorted(sortCallback);
       }
@@ -167,9 +180,9 @@ export const Search = () => {
         result = filterExcludedPlaylistsFromItems(result, formData.excludedPlaylistNames);
       }
       return result;
-    } else if (areResultsPlaylists(searchMode, state)) {
-      let result = state.searchResults;
-      const sortCallback = getPlaylistSortCallback(state.searchSortId);
+    } else if (areResultsPlaylists(searchMode, searchResults)) {
+      let result = searchResults;
+      const sortCallback = getPlaylistSortCallback(playlistSearchOptions.searchSortId);
       if (sortCallback !== null) {
         result = result.toSorted(sortCallback);
       }
@@ -179,14 +192,29 @@ export const Search = () => {
       return result;
     }
     throw new Error("Unrecognized search mode");
-  }, [searchMode, searchResults, searchSortId, searchFilters, formData.excludedPlaylistNames]);
+  }, [
+    searchMode,
+    searchResults,
+    searchFilters,
+    formData.excludedPlaylistNames,
+    playlistItemSearchOptions,
+    playlistSearchOptions,
+  ]);
+
+  const searchSortId =
+    searchMode === SearchMode.playlistItem
+      ? playlistItemSearchOptions.searchSortId
+      : playlistSearchOptions.searchSortId;
+
+  const searchSortOptions =
+    searchMode === SearchMode.playlistItem ? playlistItemSortOptions : playlistSortOptions;
 
   return (
     <Stack sx={styles.container} spacing={1}>
       <SearchInput onChange={handleInputChange} disabled={!arePlaylistItemsRetrieved} />
 
       <Stack direction="row">
-        <SortSelect value={searchSortId} onChange={handleSortChange} />
+        <SortSelect value={searchSortId} onChange={handleSortChange} options={searchSortOptions} />
         <SearchFiltersDropdown
           searchFilters={searchFilters}
           updateSearchFilter={updateSearchFilter}

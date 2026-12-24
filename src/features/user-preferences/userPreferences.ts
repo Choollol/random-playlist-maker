@@ -12,7 +12,12 @@ export type SearchSortId = PlaylistItemSortOptionId | PlaylistSortOptionId;
 export interface UserPreferences {
   formData: Partial<PickNonFunctions<FormData>>;
   searchMode: SearchMode;
-  searchSortId: SearchSortId;
+  playlistItemSearchOptions: {
+    searchSortId: PlaylistItemSortOptionId;
+  };
+  playlistSearchOptions: {
+    searchSortId: PlaylistSortOptionId;
+  };
   searchFilters: SearchFilters;
 }
 
