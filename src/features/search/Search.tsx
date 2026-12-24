@@ -128,20 +128,29 @@ function isItemPlaylistItem(
 }
 
 export const Search = () => {
-  const [searchMode, _] = useState<SearchMode>(SearchMode.playlistItem);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResults>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { formData, searchSortId, setSearchSort, searchFilters, setSearchFilters } =
+  const { searchMode, formData, searchSortId, setSearchSort, searchFilters, setSearchFilters } =
     useUserPreferencesStore(
-      useShallow(({ formData, searchSortId, setSearchSort, searchFilters, setSearchFilters }) => ({
-        formData,
-        searchSortId,
-        setSearchSort,
-        searchFilters,
-        setSearchFilters,
-      })),
+      useShallow(
+        ({
+          searchMode,
+          formData,
+          searchSortId,
+          setSearchSort,
+          searchFilters,
+          setSearchFilters,
+        }) => ({
+          searchMode,
+          formData,
+          searchSortId,
+          setSearchSort,
+          searchFilters,
+          setSearchFilters,
+        }),
+      ),
     );
 
   const updateSearchFilter: UpdateSearchFilter = (params: UpdateSearchFilterParams) => {

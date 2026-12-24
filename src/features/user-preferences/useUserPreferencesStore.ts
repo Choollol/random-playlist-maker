@@ -6,6 +6,7 @@ import { showError } from "@/common/lib/error";
 import { CreateRandomizedPlaylistOptions } from "@/common/lib/playlist-management/playlistManagement";
 import { useInitializationStateStore } from "@/common/store/useInitializationStateStore";
 import { useSessionStore } from "@/common/store/useSessionStore";
+import { SearchMode } from "@/features/search/searchTypes";
 import { DEFAULT_SORT_OPTION_ID } from "@/features/search/searchUtils";
 import {
   getUserPreferencesFromDb,
@@ -19,8 +20,13 @@ type State = UserPreferences & {
   isPending: boolean;
 };
 
-function pickPreferences({ formData, searchSortId, searchFilters }: State): UserPreferences {
-  return { formData, searchSortId, searchFilters };
+function pickPreferences({
+  searchMode,
+  formData,
+  searchSortId,
+  searchFilters,
+}: State): UserPreferences {
+  return { searchMode, formData, searchSortId, searchFilters };
 }
 
 const saveUserPreferences = async (userPreferences: UserPreferences, onSaved?: () => void) => {
@@ -41,6 +47,7 @@ const saveUserPreferences = async (userPreferences: UserPreferences, onSaved?: (
 const saveUserPreferencesDebounced = debounce(saveUserPreferences, 1000);
 
 const initialState: State = {
+  searchMode: SearchMode.playlistItem,
   formData: {},
   searchSortId: DEFAULT_SORT_OPTION_ID,
   searchFilters: {
@@ -89,6 +96,10 @@ export const useUserPreferencesStore = create(
 
       setFormData: (formData: UserPreferences["formData"]) => {
         set({ formData });
+        saveDebounced();
+      },
+      setSearchMode: (searchMode: UserPreferences["searchMode"]) => {
+        set({ searchMode });
         saveDebounced();
       },
       setSearchSort: (searchSortId: UserPreferences["searchSortId"]) => {
