@@ -90,7 +90,6 @@ export function getVideoIdsFromPlaylistData(
  */
 export function trimPlaylistProperties(playlist: Playlist) {
   delete playlist.kind;
-  delete playlist.snippet?.publishedAt;
   delete playlist.snippet?.channelId;
   delete playlist.snippet?.channelTitle;
 }
