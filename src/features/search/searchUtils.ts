@@ -1,13 +1,12 @@
-import { FlattenedPlaylistItem, SearchFilters, SortOption } from "@/features/search/searchTypes";
+import {
+  FlattenedPlaylistItem,
+  SearchFilters,
+  PlaylistItemSortOption,
+  FlattenedPlaylist,
+  PlaylistSortOption,
+} from "@/features/search/searchTypes";
 
-export const searchKeys = [
-  "playlistTitles",
-  "videoTitle",
-  "videoDescription",
-  "channelTitle",
-] as const;
-
-export const sortOptions = {
+export const playlistItemSortOptions = {
   default: {
     name: "Default View",
     sort: null,
@@ -36,22 +35,69 @@ export const sortOptions = {
     name: "# Playlists Ascending",
     sort: (a, b) => a.playlistTitles.length - b.playlistTitles.length,
   },
-} as const satisfies Record<string, SortOption>;
+} as const satisfies Record<string, PlaylistItemSortOption>;
 
-export type SortOptionId = keyof typeof sortOptions;
+export const playlistSortOptions = {
+  default: {
+    name: "Default View",
+    sort: null,
+  },
+  "playlist-title-ascending": {
+    name: "Playlist Title A-Z",
+    sort: (a, b) => a.playlistTitle.localeCompare(b.playlistTitle),
+  },
+  "playlist-title-descending": {
+    name: "Playlist Title Z-A",
+    sort: (a, b) => b.playlistTitle.localeCompare(a.playlistTitle),
+  },
+  "video-count-descending": {
+    name: "# Videos Descending",
+    sort: (a, b) => b.videoTitles.length - a.videoTitles.length,
+  },
+  "video-count-ascending": {
+    name: "# Videos Ascending",
+    sort: (a, b) => a.videoTitles.length - b.videoTitles.length,
+  },
+  "creation-date-descending": {
+    name: "Creation Date Ascending",
+    sort: (a, b) => a.creationDate.getTime() - b.creationDate.getTime(),
+  },
+  "creation-date-ascending": {
+    name: "# Videos Ascending",
+    sort: (a, b) => b.creationDate.getTime() - a.creationDate.getTime(),
+  },
+} as const satisfies Record<string, PlaylistSortOption>;
 
-export const DEFAULT_SORT_OPTION_ID: SortOptionId = "default";
+export type PlaylistItemSortOptionId = keyof typeof playlistItemSortOptions;
 
-export function getSortCallback(id: SortOptionId): SortOption["sort"] {
-  return sortOptions[id].sort;
+export type PlaylistSortOptionId = keyof typeof playlistSortOptions;
+
+export const DEFAULT_SORT_OPTION_ID = "default";
+
+export function getPlaylistItemSortCallback(
+  id: PlaylistItemSortOptionId,
+): PlaylistItemSortOption["sort"] {
+  return playlistItemSortOptions[id].sort;
 }
 
-export function filterOutExcludedPlaylists(
+export function getPlaylistSortCallback(id: PlaylistSortOptionId): PlaylistSortOption["sort"] {
+  return playlistSortOptions[id].sort;
+}
+
+export function filterExcludedPlaylistsFromItems(
   items: FlattenedPlaylistItem[],
   excludedPlaylistNames: string[],
 ): FlattenedPlaylistItem[] {
   const excludedPlaylists = new Set(excludedPlaylistNames);
   return items.filter((item) => !item.playlistTitles.some((title) => excludedPlaylists.has(title)));
+}
+
+export function filterExcludedPlaylistsFromPlaylists(
+  playlists: FlattenedPlaylist[],
+  excludedPlaylistNames: string[],
+): FlattenedPlaylist[] {
+  const excludedPlaylists = new Set(excludedPlaylistNames);
+  return playlists.filter((playlist) => !excludedPlaylists.has(playlist.playlistTitle));
 }
 
 export function getActiveSearchFilterCount(filters: SearchFilters) {

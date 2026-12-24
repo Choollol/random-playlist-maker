@@ -9,7 +9,8 @@
       "error",
       {
         "fix": { "imports": "safe-fix" },
-        "argsIgnorePattern": "^_$"
+        "argsIgnorePattern": "^_$",
+        "varsIgnorePattern": "^_$"
       }
     ]
   },

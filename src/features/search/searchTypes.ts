@@ -1,17 +1,49 @@
-import { searchKeys } from "@/features/search/searchUtils";
+export enum SearchMode {
+  playlistItem = "playlist-item",
+  playlist = "playlist",
+}
+
+export const PLAYLIST_ITEM_SEARCH_KEYS = [
+  "playlistTitles",
+  "videoTitle",
+  "videoDescription",
+  "channelTitle",
+] as const;
+
+export const PLAYLIST_SEARCH_KEYS = [
+  "playlistTitle",
+  "playlistDescription",
+  "videoTitles",
+] as const;
 
 export type FlattenedPlaylistItem = Record<
-  Exclude<(typeof searchKeys)[number], "playlistTitles">,
+  Exclude<(typeof PLAYLIST_ITEM_SEARCH_KEYS)[number], "playlistTitles">,
   string
 > & {
-  playlistTitles: string[];
   videoId: string;
+  playlistTitles: string[];
 };
 
-export interface SortOption {
+export type FlattenedPlaylist = Record<
+  Exclude<(typeof PLAYLIST_SEARCH_KEYS)[number], "videoTitles">,
+  string
+> & {
+  playlistId: string;
+  creationDate: Date;
+  videoTitles: string[];
+};
+
+export interface PlaylistItemSortOption {
   name: string;
   sort: null | ((a: FlattenedPlaylistItem, b: FlattenedPlaylistItem) => number);
 }
+
+export interface PlaylistSortOption {
+  name: string;
+  sort: null | ((a: FlattenedPlaylist, b: FlattenedPlaylist) => number);
+}
+
+export type SearchResults = (FlattenedPlaylistItem | FlattenedPlaylist)[];
 
 export interface SearchFilters {
   doUseExcludedPlaylists: boolean;

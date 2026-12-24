@@ -7,22 +7,32 @@ import { InfiniteScrollList } from "@/common/components/InfiniteScrollList";
 import { ScrollToTopButton } from "@/common/components/ScrollToTopButton";
 import { PlaylistData } from "@/common/lib/playlist-management/playlistTypes";
 import { createStyleGroup } from "@/common/lib/styling/styling";
+import { PlaylistItem } from "@/common/lib/types/gapiTypes";
 import { usePlaylistDataStore } from "@/common/store/usePlaylistDataStore";
 import { PlaylistItemSearchResultItem } from "@/features/search/PlaylistItemSearchResultItem";
+import { PlaylistSearchResultItem } from "@/features/search/PlaylistSearchResultItem";
 import { SearchFiltersDropdown } from "@/features/search/SearchFiltersDropdown";
 import { SearchInput } from "@/features/search/SearchInput";
 import {
+  FlattenedPlaylist,
   FlattenedPlaylistItem,
+  SearchResults,
   UpdateSearchFilter,
   UpdateSearchFilterParams,
+  PLAYLIST_ITEM_SEARCH_KEYS,
+  PLAYLIST_SEARCH_KEYS,
+  SearchMode,
 } from "@/features/search/searchTypes";
 import {
-  filterOutExcludedPlaylists,
-  getSortCallback,
-  searchKeys,
-  SortOptionId,
+  filterExcludedPlaylistsFromItems,
+  filterExcludedPlaylistsFromPlaylists,
+  getPlaylistItemSortCallback,
+  getPlaylistSortCallback,
+  PlaylistItemSortOptionId,
+  PlaylistSortOptionId,
 } from "@/features/search/searchUtils";
 import { SortSelect } from "@/features/search/SortSelect";
+import { SearchSortId } from "@/features/user-preferences/userPreferences";
 import { useUserPreferencesStore } from "@/features/user-preferences/useUserPreferencesStore";
 
 const styles = createStyleGroup({
@@ -43,13 +53,16 @@ const styles = createStyleGroup({
 const FUZZY_SEARCH_THRESHOLD = 0.3;
 const EXACT_SEARCH_THRESHOLD = 0.0;
 
-function flattenPlaylistData(playlistData: PlaylistData): FlattenedPlaylistItem[] {
+function isPlaylistItemPrivate(playlistItem: PlaylistItem) {
+  return playlistItem.snippet?.videoOwnerChannelTitle === undefined;
+}
+
+function flattenPlaylistItems(playlistData: PlaylistData): FlattenedPlaylistItem[] {
   const videoIdToItem = new Map<string, FlattenedPlaylistItem>();
   for (const playlist of Object.values(playlistData)) {
     const playlistTitle = playlist.playlist.snippet!.title!;
     for (const playlistItem of playlist.playlistItems) {
-      // Skip private videos that user can't access
-      if (playlistItem.snippet?.videoOwnerChannelTitle === undefined) {
+      if (isPlaylistItemPrivate(playlistItem)) {
         continue;
       }
 
@@ -70,9 +83,54 @@ function flattenPlaylistData(playlistData: PlaylistData): FlattenedPlaylistItem[
   return Array.from(videoIdToItem.values());
 }
 
+function flattenPlaylists(playlistData: PlaylistData): FlattenedPlaylist[] {
+  const flattened: FlattenedPlaylist[] = Object.values(playlistData).map((playlist) => {
+    const videoTitles = playlist.playlistItems.map((playlistItem) => {
+      if (isPlaylistItemPrivate(playlistItem)) {
+        return "Private video";
+      }
+      return playlistItem.snippet!.title!;
+    });
+    return {
+      playlistId: playlist.playlist.id!,
+      playlistTitle: playlist.playlist.snippet!.title!,
+      playlistDescription: playlist.playlist.snippet!.description!,
+      creationDate: new Date(playlist.playlist.snippet!.publishedAt!),
+      videoTitles,
+    };
+  });
+  return flattened;
+}
+
+interface SearchState {
+  searchResults: SearchResults;
+  searchSortId: SearchSortId;
+}
+
+function areResultsPlaylistItems(
+  searchMode: SearchMode,
+  _: SearchState,
+): _ is { searchResults: FlattenedPlaylistItem[]; searchSortId: PlaylistItemSortOptionId } {
+  return searchMode === SearchMode.playlistItem;
+}
+
+function areResultsPlaylists(
+  searchMode: SearchMode,
+  _: SearchState,
+): _ is { searchResults: FlattenedPlaylist[]; searchSortId: PlaylistSortOptionId } {
+  return searchMode === SearchMode.playlist;
+}
+
+function isItemPlaylistItem(
+  item: FlattenedPlaylistItem | FlattenedPlaylist,
+): item is FlattenedPlaylistItem {
+  return "videoId" in item;
+}
+
 export const Search = () => {
+  const [searchMode, _] = useState<SearchMode>(SearchMode.playlistItem);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<FlattenedPlaylistItem[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResults>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const { formData, searchSortId, setSearchSort, searchFilters, setSearchFilters } =
@@ -99,11 +157,18 @@ export const Search = () => {
   );
 
   const searchEngine = useMemo(() => {
-    return new Fuse(flattenPlaylistData(playlistData), {
-      keys: searchKeys.slice(),
-      threshold: searchFilters.matchExact ? EXACT_SEARCH_THRESHOLD : FUZZY_SEARCH_THRESHOLD,
-    });
-  }, [playlistData, searchFilters.matchExact]);
+    if (searchMode === SearchMode.playlistItem) {
+      return new Fuse(flattenPlaylistItems(playlistData), {
+        keys: PLAYLIST_ITEM_SEARCH_KEYS.slice(),
+        threshold: searchFilters.matchExact ? EXACT_SEARCH_THRESHOLD : FUZZY_SEARCH_THRESHOLD,
+      });
+    } else {
+      return new Fuse(flattenPlaylists(playlistData), {
+        keys: PLAYLIST_SEARCH_KEYS.slice(),
+        threshold: searchFilters.matchExact ? EXACT_SEARCH_THRESHOLD : FUZZY_SEARCH_THRESHOLD,
+      });
+    }
+  }, [searchMode, playlistData, searchFilters.matchExact]);
 
   const searchDebounced = useMemo(
     () =>
@@ -126,21 +191,35 @@ export const Search = () => {
   };
 
   const handleSortChange: ComponentProps<typeof SortSelect>["onChange"] = (event) => {
-    const optionId = event.target.value as SortOptionId;
+    const optionId = event.target.value as PlaylistItemSortOptionId;
     setSearchSort(optionId);
   };
 
   const searchResultsProcessed = useMemo(() => {
-    let result = searchResults;
-    const sortCallback = getSortCallback(searchSortId);
-    if (sortCallback !== null) {
-      result = searchResults.toSorted(sortCallback);
+    const state = { searchResults, searchSortId };
+    if (areResultsPlaylistItems(searchMode, state)) {
+      let result = state.searchResults;
+      const sortCallback = getPlaylistItemSortCallback(state.searchSortId);
+      if (sortCallback !== null) {
+        result = result.toSorted(sortCallback);
+      }
+      if (searchFilters.doUseExcludedPlaylists && formData.excludedPlaylistNames) {
+        result = filterExcludedPlaylistsFromItems(result, formData.excludedPlaylistNames);
+      }
+      return result;
+    } else if (areResultsPlaylists(searchMode, state)) {
+      let result = state.searchResults;
+      const sortCallback = getPlaylistSortCallback(state.searchSortId);
+      if (sortCallback !== null) {
+        result = result.toSorted(sortCallback);
+      }
+      if (searchFilters.doUseExcludedPlaylists && formData.excludedPlaylistNames) {
+        result = filterExcludedPlaylistsFromPlaylists(result, formData.excludedPlaylistNames);
+      }
+      return result;
     }
-    if (searchFilters.doUseExcludedPlaylists && formData.excludedPlaylistNames) {
-      result = filterOutExcludedPlaylists(result, formData.excludedPlaylistNames);
-    }
-    return result;
-  }, [searchResults, searchSortId, searchFilters, formData.excludedPlaylistNames]);
+    throw new Error("Unrecognized search mode");
+  }, [searchMode, searchResults, searchSortId, searchFilters, formData.excludedPlaylistNames]);
 
   return (
     <Stack sx={styles.container} spacing={1}>
@@ -165,7 +244,13 @@ export const Search = () => {
           <InfiniteScrollList
             items={searchResultsProcessed}
             showMoreCount={50}
-            renderItem={(item) => <PlaylistItemSearchResultItem key={item.videoId} item={item} />}
+            renderItem={(item: FlattenedPlaylistItem | FlattenedPlaylist) =>
+              isItemPlaylistItem(item) ? (
+                <PlaylistItemSearchResultItem key={item.videoId} item={item} />
+              ) : (
+                <PlaylistSearchResultItem key={item.playlistId} item={item} />
+              )
+            }
           />
         </div>
       )}
