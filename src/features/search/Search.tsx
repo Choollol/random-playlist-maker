@@ -9,8 +9,9 @@ import { createStyleGroup } from "@/common/lib/styling/styling";
 import { usePlaylistDataStore } from "@/common/store/usePlaylistDataStore";
 import { PlaylistItemSearchResultItem } from "@/features/search/PlaylistItemSearchResultItem";
 import { PlaylistSearchResultItem } from "@/features/search/PlaylistSearchResultItem";
-import { SearchFiltersDropdown } from "@/features/search/SearchFiltersDropdown";
+import { SearchFiltersDropdown } from "@/features/search/SearchFiltersSelect";
 import { SearchInput } from "@/features/search/SearchInput";
+import { SortSelect } from "@/features/search/SearchSortSelect";
 import {
   FlattenedPlaylist,
   FlattenedPlaylistItem,
@@ -33,7 +34,6 @@ import {
   PlaylistSortOptionId,
   playlistSortOptions,
 } from "@/features/search/searchUtils";
-import { SortSelect } from "@/features/search/SortSelect";
 import { useUserPreferencesStore } from "@/features/user-preferences/useUserPreferencesStore";
 
 const styles = createStyleGroup({
