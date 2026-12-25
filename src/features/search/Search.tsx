@@ -47,6 +47,10 @@ const styles = createStyleGroup({
   options: {
     width: "100%",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+  },
+  subOptions: {
+    flexWrap: "wrap",
   },
   searchResultsContainer: {
     width: "100%",
@@ -246,7 +250,7 @@ export const Search = () => {
 
       <Stack direction="row" sx={styles.options}>
         <SearchModeSelect />
-        <Stack direction="row">
+        <Stack direction="row" sx={styles.subOptions}>
           <SortSelect
             value={searchSortId}
             onChange={handleSortChange}
