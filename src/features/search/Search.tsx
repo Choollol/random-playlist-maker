@@ -11,6 +11,7 @@ import { PlaylistItemSearchResultItem } from "@/features/search/PlaylistItemSear
 import { PlaylistSearchResultItem } from "@/features/search/PlaylistSearchResultItem";
 import { SearchFiltersDropdown } from "@/features/search/SearchFiltersSelect";
 import { SearchInput } from "@/features/search/SearchInput";
+import { SearchModeSelect } from "@/features/search/SearchModeSelect";
 import { SortSelect } from "@/features/search/SearchSortSelect";
 import {
   FlattenedPlaylist,
@@ -42,6 +43,10 @@ const styles = createStyleGroup({
     flexDirection: "column",
     alignItems: "center",
     width: "100%",
+  },
+  options: {
+    width: "100%",
+    justifyContent: "space-between",
   },
   searchResultsContainer: {
     width: "100%",
@@ -109,6 +114,22 @@ export const Search = () => {
     ),
   );
 
+  const searchWithQuery = (query: string) => {
+    setIsLoading(true);
+    setSearchQuery(query);
+  };
+
+  const [prevSearchMode, setPrevSearchMode] = useState(searchMode);
+  const didSearchModeChange = useMemo(
+    () => prevSearchMode !== searchMode,
+    [prevSearchMode, searchMode],
+  );
+  if (didSearchModeChange) {
+    setSearchResults([]);
+    searchWithQuery("");
+    setPrevSearchMode(searchMode);
+  }
+
   const updateSearchFilter: UpdateSearchFilter = (params: UpdateSearchFilterParams) => {
     if (params.type === "doUseExcludedPlaylists") {
       setSearchFilters({ ...searchFilters, doUseExcludedPlaylists: params.value });
@@ -151,8 +172,7 @@ export const Search = () => {
 
   const handleInputChange: ComponentProps<typeof TextField>["onChange"] = (event) => {
     const query = event.currentTarget.value;
-    setIsLoading(true);
-    setSearchQuery(query);
+    searchWithQuery(query);
   };
 
   const handleSortChange: ComponentProps<typeof SortSelect>["onChange"] = (event) => {
@@ -170,6 +190,9 @@ export const Search = () => {
   };
 
   const searchResultsProcessed = useMemo(() => {
+    if (didSearchModeChange) {
+      return [];
+    }
     if (areResultsPlaylistItems(searchMode, searchResults)) {
       let result = searchResults;
       const sortCallback = getPlaylistItemSortCallback(playlistItemSearchOptions.searchSortId);
@@ -194,6 +217,7 @@ export const Search = () => {
     throw new Error("Unrecognized search mode");
   }, [
     searchMode,
+    didSearchModeChange,
     searchResults,
     searchFilters,
     formData.excludedPlaylistNames,
@@ -211,14 +235,25 @@ export const Search = () => {
 
   return (
     <Stack sx={styles.container} spacing={1}>
-      <SearchInput onChange={handleInputChange} disabled={!arePlaylistItemsRetrieved} />
+      <SearchInput
+        value={searchQuery}
+        onChange={handleInputChange}
+        disabled={!arePlaylistItemsRetrieved}
+      />
 
-      <Stack direction="row">
-        <SortSelect value={searchSortId} onChange={handleSortChange} options={searchSortOptions} />
-        <SearchFiltersDropdown
-          searchFilters={searchFilters}
-          updateSearchFilter={updateSearchFilter}
-        />
+      <Stack direction="row" sx={styles.options}>
+        <SearchModeSelect />
+        <Stack direction="row">
+          <SortSelect
+            value={searchSortId}
+            onChange={handleSortChange}
+            options={searchSortOptions}
+          />
+          <SearchFiltersDropdown
+            searchFilters={searchFilters}
+            updateSearchFilter={updateSearchFilter}
+          />
+        </Stack>
       </Stack>
 
       <Typography variant="caption">

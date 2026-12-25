@@ -6,7 +6,16 @@ import {
   PlaylistItemSortOption,
   FlattenedPlaylist,
   PlaylistSortOption,
+  SearchMode,
 } from "@/features/search/searchTypes";
+
+export function getSearchModeTitle(searchMode: SearchMode) {
+  if (searchMode === SearchMode.playlistItem) {
+    return "Videos";
+  } else {
+    return "Playlists";
+  }
+}
 
 export const playlistItemSortOptions = {
   default: {

@@ -11,14 +11,16 @@ const styles = createStyleGroup({
 });
 
 interface Props {
+  value: string;
   onChange: ComponentProps<typeof TextField>["onChange"];
   disabled: boolean;
 }
 
-export const SearchInput = ({ onChange, disabled }: Props) => {
+export const SearchInput = ({ value, onChange, disabled }: Props) => {
   return (
     <TextField
       sx={styles.inputField}
+      value={value}
       onChange={onChange}
       placeholder={
         !disabled
