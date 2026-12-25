@@ -54,6 +54,9 @@ const styles = createStyleGroup({
   loadingSpinner: {
     marginTop: 10,
   },
+  emptyResultsSpacer: {
+    height: 600,
+  },
 });
 
 const FUZZY_SEARCH_THRESHOLD = 0.3;
@@ -279,6 +282,8 @@ export const Search = () => {
       )}
 
       <ScrollToTopButton />
+
+      {searchResults.length === 0 ? <div style={styles.emptyResultsSpacer} /> : null}
     </Stack>
   );
 };
