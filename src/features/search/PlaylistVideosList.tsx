@@ -1,6 +1,9 @@
-import { List, ListItem } from "@mui/material";
+import { OpenInNew } from "@mui/icons-material";
+import { IconButton, List, ListItem } from "@mui/material";
 
+import { YoutubeVideoLink } from "@/common/components/YoutubeVideoLink";
 import { createStyleGroup } from "@/common/lib/styling/styling";
+import { FlattenedPlaylist } from "@/features/search/searchTypes";
 
 const styles = createStyleGroup({
   list: {
@@ -9,20 +12,34 @@ const styles = createStyleGroup({
   listItem: {
     paddingTop: 0.5,
     paddingBottom: 0.5,
+    "& > .MuiLink-root": {
+      textDecoration: "none",
+    },
+  },
+  videoLinkButton: {
+    marginLeft: 0.5,
   },
 });
 
 interface Props {
-  videoTitles: string[];
+  videos: FlattenedPlaylist["videos"];
 }
 
-export function PlaylistVideosList({ videoTitles }: Props) {
+export function PlaylistVideosList({ videos }: Props) {
   return (
     <List sx={styles.list}>
-      {videoTitles.map((title) => {
+      {videos.map((video) => {
+        if (video === null) {
+          return;
+        }
         return (
-          <ListItem key={title} sx={styles.listItem}>
-            {title}
+          <ListItem key={video.id} sx={styles.listItem}>
+            {video.title}
+            <YoutubeVideoLink videoId={video.id}>
+              <IconButton size="small" sx={styles.videoLinkButton}>
+                <OpenInNew />
+              </IconButton>
+            </YoutubeVideoLink>
           </ListItem>
         );
       })}

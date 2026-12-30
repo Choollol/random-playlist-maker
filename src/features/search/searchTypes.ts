@@ -30,7 +30,7 @@ export type FlattenedPlaylist = Record<
 > & {
   playlistId: string;
   creationDate: Date;
-  videoTitles: string[];
+  videos: ({ id: string; title: string } | null)[];
 };
 
 export interface PlaylistItemSortOption {

@@ -63,11 +63,11 @@ export const playlistSortOptions = {
   },
   "video-count-descending": {
     name: "# Videos Descending",
-    sort: (a, b) => b.videoTitles.length - a.videoTitles.length,
+    sort: (a, b) => b.videos.length - a.videos.length,
   },
   "video-count-ascending": {
     name: "# Videos Ascending",
-    sort: (a, b) => a.videoTitles.length - b.videoTitles.length,
+    sort: (a, b) => a.videos.length - b.videos.length,
   },
   "creation-date-ascending": {
     name: "Creation Date",
@@ -117,18 +117,18 @@ export function flattenPlaylistItems(playlistData: PlaylistData): FlattenedPlayl
 
 export function flattenPlaylists(playlistData: PlaylistData): FlattenedPlaylist[] {
   const flattened: FlattenedPlaylist[] = Object.values(playlistData).map((playlist) => {
-    const videoTitles = playlist.playlistItems.map((playlistItem) => {
+    const videos = playlist.playlistItems.map((playlistItem) => {
       if (isPlaylistItemPrivate(playlistItem)) {
-        return "Private video";
+        return null;
       }
-      return playlistItem.snippet!.title!;
+      return { id: playlistItem.contentDetails!.videoId!, title: playlistItem.snippet!.title! };
     });
     return {
       playlistId: playlist.playlist.id!,
       playlistTitle: playlist.playlist.snippet!.title!,
       playlistDescription: playlist.playlist.snippet!.description!,
       creationDate: new Date(playlist.playlist.snippet!.publishedAt!),
-      videoTitles,
+      videos,
     };
   });
   return flattened;

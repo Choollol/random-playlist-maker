@@ -25,7 +25,7 @@ export const PlaylistSearchResultItem = ({ item }: Props) => {
         <ListItem>Description: {item.playlistDescription}</ListItem>
       ) : null}
       <ListItem sx={styles.videoListLabel}>Videos:</ListItem>
-      <PlaylistVideosList videoTitles={item.videoTitles} />
+      <PlaylistVideosList videos={item.videos} />
       <ListItem>
         <PlaylistLink playlistId={item.playlistId} />
       </ListItem>
